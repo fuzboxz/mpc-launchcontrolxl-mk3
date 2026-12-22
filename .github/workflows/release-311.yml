@@ -1,0 +1,25 @@
+name: Release for MPC OS 3.11
+# On a tag such as v1.5.1: package the unsigned build for MPC OS 3.11 and attach it to the release.
+# The signed 3.10 zip is still made by hand with tools/make-release.sh (it needs your own MPC binary).
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          sha=$(script/package-311.sh "$v" dist)
+          echo "$sha  mpc-launchcontrolxl-mk3-$v-mpc311.zip" > "dist/mpc-launchcontrolxl-mk3-$v-mpc311.zip.sha256"
+          echo "sha256 $sha" >> "$GITHUB_STEP_SUMMARY"
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "Unsigned build for MPC OS 3.11 and later (turn UNVERIFIED CONTROLLER SCRIPTS on). The signed build for MPC OS 3.10 is the other zip, when there is one."
+          gh release upload "$GITHUB_REF_NAME" dist/*-mpc311.zip dist/*-mpc311.zip.sha256 --clobber

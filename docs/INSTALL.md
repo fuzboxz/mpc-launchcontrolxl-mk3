@@ -3,6 +3,13 @@
 Target: MPC 3.10.1.8 (build 38fdde70994), MPC Live III Gen2.
 Device: Novation Launch Control XL 3 (any device ID 1-8), firmware ≥ v1.0.
 
+## MPC OS 3.11 and later: the unsigned build
+
+MPC OS 3.11 runs a script that has no valid checksum when **UNVERIFIED CONTROLLER SCRIPTS** is on (Preferences > Enhancements), so there is nothing to sign.
+Use the `-mpc311.zip` of a release (or `script/package-311.sh <version>`): it holds one folder with the `.ini` (no `checksum` line), the readable `.lua` and
+the docs. Copy the folder into `Devices/` inside `MPC Documents` on the internal drive (`Force Documents` on a Force), turn the enhancement on (off and on
+if it already is, so MPC rescans), and plug the controller in. The signing steps below are for MPC OS 3.10.
+
 ## 1. The pair
 
 A controller script is a `.ini` + `.lua` pair:
